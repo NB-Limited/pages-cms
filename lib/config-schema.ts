@@ -6,25 +6,16 @@
 
 import { z } from "zod";
 import { fieldTypes } from "@/fields/registry";
+import { requiredString } from "@/lib/utils/zod";
 
 const ActionSchema = z
   .object({
-    name: z
-      .string({
-        required_error: "'name' is required.",
-        invalid_type_error: "'name' must be a string.",
-      })
+    name: requiredString("'name' is required.", "'name' must be a string.")
       .regex(/^[a-zA-Z0-9-_]+$/, {
         message: "'name' must be alphanumeric with dashes and underscores.",
       }),
-    label: z.string({
-      required_error: "'label' is required.",
-      invalid_type_error: "'label' must be a string.",
-    }),
-    workflow: z.string({
-      required_error: "'workflow' is required.",
-      invalid_type_error: "'workflow' must be a string.",
-    }),
+    label: requiredString("'label' is required.", "'label' must be a string."),
+    workflow: requiredString("'workflow' is required.", "'workflow' must be a string."),
     ref: z
       .string({
         message: "'ref' must be a string.",
@@ -54,18 +45,11 @@ const ActionSchema = z
       .optional(),
     fields: z
       .array(z.object({
-        name: z
-          .string({
-            required_error: "'fields[].name' is required.",
-            invalid_type_error: "'fields[].name' must be a string.",
-          })
+        name: requiredString("'fields[].name' is required.", "'fields[].name' must be a string.")
           .regex(/^[a-zA-Z0-9-_]+$/, {
             message: "'fields[].name' must be alphanumeric with dashes and underscores.",
           }),
-        label: z.string({
-          required_error: "'fields[].label' is required.",
-          invalid_type_error: "'fields[].label' must be a string.",
-        }),
+        label: requiredString("'fields[].label' is required.", "'fields[].label' must be a string."),
         type: z.enum(["text", "textarea", "select", "checkbox", "number"], {
           message: "'fields[].type' must be 'text', 'textarea', 'select', 'checkbox', or 'number'.",
         }),
@@ -217,11 +201,7 @@ const MediaConfigObject = z
 
 // Named media configuration schema (for array entries)
 const NamedMediaConfig = MediaConfigObject.extend({
-  name: z.string({
-    required_error:
-      "'name' is required for media configurations in array format.",
-    invalid_type_error: "'name' must be a string.",
-  }),
+  name: requiredString("'name' is required for media configurations in array format.", "'name' must be a string."),
 });
 
 // Media schema
@@ -280,10 +260,7 @@ const FilenameConfigSchema = z.union([
   z
     .object(
       {
-        template: z.string({
-          required_error: "'template' is required.",
-          invalid_type_error: "'template' must be a string.",
-        }),
+        template: requiredString("'template' is required.", "'template' must be a string."),
         field: z
           .union([
             z.boolean({
@@ -340,7 +317,7 @@ const generateFieldObjectSchema = (
     description: z.string().optional().nullable(),
     component: z
       .string({
-        invalid_type_error: "'component' must be a string.",
+        message: "'component' must be a string.",
       })
       .regex(/^[a-zA-Z0-9-_]+$/, {
         message:
@@ -359,11 +336,7 @@ const generateFieldObjectSchema = (
   if (!isComponent) {
     baseObjectSchema = {
       ...{
-        name: z
-          .string({
-            required_error: "'name' is required.",
-            invalid_type_error: "'name' must be a string.",
-          })
+        name: requiredString("'name' is required.", "'name' must be a string.")
           .regex(/^[a-zA-Z0-9-_]+$/, {
             message: "'name' must be alphanumeric with dashes and underscores.",
           }),
@@ -377,7 +350,7 @@ const generateFieldObjectSchema = (
       ...{
         type: z
           .string({
-            invalid_type_error: "'type' must be a string.",
+            message: "'type' must be a string.",
           })
           .min(1, { message: "'type' cannot be empty." })
           .refine(
@@ -415,10 +388,7 @@ const generateFieldObjectSchema = (
             z
               .object(
                 {
-                  regex: z.string({
-                    required_error: "'regex' is required.",
-                    invalid_type_error: "'regex' must be a valid regex string.",
-                  }),
+                  regex: requiredString("'regex' is required.", "'regex' must be a valid regex string."),
                   message: z
                     .string({
                       message: "'message' must be a string.",
@@ -514,25 +484,16 @@ const generateFieldObjectSchema = (
 
 const ContentLeafSchema = z
   .object({
-    name: z
-      .string({
-        required_error: "'name' is required.",
-        invalid_type_error: "'name' must be a string.",
-      })
+    name: requiredString("'name' is required.", "'name' must be a string.")
       .regex(/^[a-zA-Z0-9-_]+$/, {
         message: "'name' must be alphanumeric with dashes and underscores.",
       }),
     label: z.string().optional(),
     description: z.string().optional().nullable(),
     type: z.enum(["collection", "file"], {
-      required_error: "'type' is required.",
       message: "'type' must be either 'collection' or 'file'.",
     }),
-    path: z
-      .string({
-        required_error: "'path' is required.",
-        invalid_type_error: "'path' must be a string.",
-      })
+    path: requiredString("'path' is required.", "'path' must be a string.")
       .regex(/^[^/].*[^/]$|^$/, {
         message:
           "'path' must be a valid relative path (no leading or trailing slash).",
@@ -562,10 +523,7 @@ const ContentLeafSchema = z
               [
                 z.object(
                   {
-                    filename: z.string({
-                      required_error: "'filename' is required.",
-                      invalid_type_error: "'filename' must be a string.",
-                    }),
+                    filename: requiredString("'filename' is required.", "'filename' must be a string."),
                     hideDirs: z
                       .enum(["all", "nodes", "others"], {
                         message:
@@ -732,19 +690,13 @@ const ContentLeafSchema = z
 const ContentGroupSchema: z.ZodType<any> = z.lazy(() =>
   z
     .object({
-      name: z
-        .string({
-          required_error: "'name' is required.",
-          invalid_type_error: "'name' must be a string.",
-        })
+      name: requiredString("'name' is required.", "'name' must be a string.")
         .regex(/^[a-zA-Z0-9-_]+$/, {
           message: "'name' must be alphanumeric with dashes and underscores.",
         }),
       label: z.string().optional(),
       description: z.string().optional().nullable(),
-      type: z.literal("group", {
-        invalid_type_error: "'type' must be 'group'.",
-      }),
+      type: z.literal("group"),
       items: z.array(ContentObjectSchema, {
         message: "'items' must be an array of content entries.",
       }),

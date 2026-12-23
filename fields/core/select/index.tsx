@@ -21,7 +21,7 @@ const schema = (field: Field) => {
   if (field.options?.multiple) {
     let zodSchema = z.array(optionSchema);
 
-    if (field.required) zodSchema = zodSchema.min(1, "This field is required");
+    if (field.required && min === undefined) zodSchema = zodSchema.min(1, "This field is required");
     if (min !== undefined) zodSchema = zodSchema.min(min, `Select at least ${min} option${min === 1 ? "" : "s"}`);
     if (max !== undefined) zodSchema = zodSchema.max(max, `Select at most ${max} option${max === 1 ? "" : "s"}`);
 

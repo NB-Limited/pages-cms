@@ -6,7 +6,8 @@ import { ViewComponent } from "./view-component";
 const schema = (field: Field) => {
   let zodSchema = z.coerce.boolean();
 
-  return zodSchema;
+  // Zod 4 rejects a missing key here, a required boolean falls back to false.
+  return field.required ? zodSchema.default(false) : zodSchema;
 };
 
 const defaultValue = false;

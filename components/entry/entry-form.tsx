@@ -24,6 +24,7 @@ import {
   generateZodSchema,
   sanitizeObject,
 } from "@/lib/schema";
+import { defaultMessages } from "@/lib/utils/zod";
 import { Field } from "@/types/field";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -1051,7 +1052,7 @@ const EntryForm = ({
   }, [fields, contentObject]);
 
   const form = useForm({
-    resolver: zodSchema && zodResolver(zodSchema),
+    resolver: zodSchema && zodResolver(zodSchema, { error: defaultMessages }),
     defaultValues,
     reValidateMode: "onSubmit",
   });
