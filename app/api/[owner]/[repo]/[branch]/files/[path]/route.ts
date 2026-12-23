@@ -5,6 +5,7 @@ import { writeFns } from "@/fields/registry";
 import { configVersion, parseConfig, normalizeConfig } from "@/lib/config";
 import { stringify, parse } from "@/lib/serialization";
 import { deepMap, generateZodSchema, getSchemaByName, sanitizeObject } from "@/lib/schema";
+import { defaultMessages } from "@/lib/utils/zod";
 import { getConfig, updateConfig } from "@/lib/config-store";
 import { getFileExtension, getFileName, normalizePath, serializedTypes, getParentPath } from "@/lib/utils/file";
 import { assertGithubIdentity } from "@/lib/authz-shared";
@@ -96,10 +97,10 @@ export async function POST(
             
             // Use mapBlocks to convert config blocks array to a map
             const zodSchema = generateZodSchema(contentFields);
-            const zodValidation = zodSchema.safeParse(contentObject);
+            const zodValidation = zodSchema.safeParse(contentObject, { error: defaultMessages });
             
             if (zodValidation.success === false ) {
-              const errorMessages = zodValidation.error.errors.map((error: any) => {
+              const errorMessages = zodValidation.error.issues.map((error: any) => {
                 let message = error.message;
                 if (error.path.length > 0) message = `${message} at ${error.path.join(".")}`;
                 return message;

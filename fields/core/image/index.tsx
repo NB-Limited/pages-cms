@@ -79,7 +79,7 @@ const schema = (field: Field, configObject?: Record<string, any>) => {
       : configObject.media?.[0]);
   const mediaInputPath = mediaConfig?.input;
   const allowedExtensions = getAllowedExtensions(field, mediaConfig);
-  let zodSchema: z.ZodTypeAny;
+  let zodSchema: z.ZodType<any>;
 
   const isMultiple = !!field.options?.multiple;
   const enforceUnique = isMultiple && field.options?.unique === true;
@@ -161,7 +161,8 @@ const schema = (field: Field, configObject?: Record<string, any>) => {
     }
   });
 
-  return zodSchema;
+  // Zod 4 skips the check above for a missing key unless the field is nonoptional.
+  return field.required ? zodSchema.nonoptional() : zodSchema;
 };
 
 const defaultValue = (field: Field) => {

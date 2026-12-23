@@ -147,7 +147,7 @@ const isEffectivelyEmpty = (value: unknown): boolean => {
 const generateZodSchema = (
   fields: Field[],
   ignoreHidden: boolean = false
-): z.ZodTypeAny => {
+): z.ZodType<Record<string, any>, Record<string, any>> => {
   const buildSchemaObject = (currentFields: Field[]): Record<string, z.ZodTypeAny> => {
     return currentFields.reduce((acc: Record<string, z.ZodTypeAny>, field) => {
       if (ignoreHidden && field.hidden) return acc;
@@ -207,7 +207,8 @@ const generateZodSchema = (
       if (field.list) {
         let arraySchema = z.array(fieldSchema);
         if (typeof field.list === "object") {
-          if (field.list.min && typeof field.list.min === "number" && field.list.min > 0) {
+          // A required list only needs one item, whatever its `min` says.
+          if (!field.required && field.list.min && typeof field.list.min === "number" && field.list.min > 0) {
             arraySchema = arraySchema.min(field.list.min);
           }
           if (field.list.max && typeof field.list.max === "number" && field.list.max > 0) {
@@ -230,7 +231,7 @@ const generateZodSchema = (
             fieldSchema = fieldSchema.refine(
               (val) => val != null && typeof val === 'object' && Object.keys(val).length > 0,
               { message: "Please select a block." }
-            );
+            ).nonoptional();
           }
         }
       }

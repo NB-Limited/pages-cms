@@ -22,7 +22,7 @@ const schema = (field: Field) => {
     let zodSchema = z.array(singleValueSchema.refine((value) => value.length > 0, {
       message: "Invalid reference",
     }));
-    if (field.required) zodSchema = zodSchema.min(1, "This field is required");
+    if (field.required && min === undefined) zodSchema = zodSchema.min(1, "This field is required");
     if (min !== undefined) zodSchema = zodSchema.min(min, `Select at least ${min} reference${min === 1 ? "" : "s"}`);
     if (max !== undefined) zodSchema = zodSchema.max(max, `Select at most ${max} reference${max === 1 ? "" : "s"}`);
 

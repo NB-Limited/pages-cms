@@ -7,6 +7,7 @@
 import YAML from "yaml";
 import { getFileExtension, extensionCategories } from "@/lib/utils/file";
 import { ConfigSchema } from "@/lib/config-schema";
+import { defaultMessages } from "@/lib/utils/zod";
 import { z } from "zod";
 import mergeWith from "lodash.mergewith";
 
@@ -458,10 +459,10 @@ const validateConfig = (document: YAML.Document.Parsed) => {
   let errors: any[] = [];
 
   try {
-    ConfigSchema.parse(content);
+    ConfigSchema.parse(content, { error: defaultMessages });
   } catch (zodError: any) {
     if (zodError instanceof z.ZodError) {
-      zodError.errors.forEach((error) => {
+      zodError.issues.forEach((error) => {
         processZodError(error, document, errors);
       });
     }
@@ -485,17 +486,22 @@ const processZodError = (
     case "invalid_union":
       let invalidUnionCount = 0;
       let invalidUnionMessage = "";
-      error.unionErrors.forEach((unionError: any) => {
-        unionError.issues.forEach((issue: any) => {
-          if (issue.path.length === error.path.length) {
+      error.errors.forEach((unionIssues: any[]) => {
+        unionIssues.forEach((issue: any) => {
+          // Paths of issues inside a union are relative to the union.
+          if (issue.path.length === 0) {
             invalidUnionCount++;
             invalidUnionMessage = issue.message;
           } else {
-            processZodError(issue, document, errors);
+            processZodError(
+              { ...issue, path: [...error.path, ...issue.path] },
+              document,
+              errors,
+            );
           }
         });
       });
-      if (invalidUnionCount === error.unionErrors.length) {
+      if (invalidUnionCount === error.errors.length) {
         // If all entries in the union were invalid types, assume none of the schemas could validate the type.
         yamlNode = document.getIn(error.path, true);
         if (!yamlNode || yamlNode?.range == null) {
@@ -510,6 +516,12 @@ const processZodError = (
           message: invalidUnionMessage,
         });
       }
+      break;
+
+    case "invalid_key":
+      error.issues.forEach((issue: any) => {
+        processZodError({ ...issue, path: error.path }, document, errors);
+      });
       break;
 
     case "unrecognized_keys":
